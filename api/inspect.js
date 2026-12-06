@@ -514,22 +514,17 @@ async function detectPlugins(html, baseUrl) {
     }
   });
 
-  // MÉTODO 6: Analizar inline scripts que a veces declaran variables de plugins
-  $('script:not([src])').each((i, el) => {
-    const scriptContent = $(el).html() || '';
-    
-    for (const { pattern, slug } of knownPlugins) {
-      if (pattern.test(scriptContent) && !plugins.has(slug)) {
-        plugins.set(slug, {
-          slug: slug,
-          name: slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-          detectedFiles: ['Inline script'],
-          wpOrgUrl: `https://wordpress.org/plugins/${slug}/`,
-          info: null
-        });
-      }
-    }
-  });
+  // Una mención en JavaScript puede ser una exclusión de caché.
+  // Un formulario CF7 renderizado sí aporta evidencia en la página.
+  if (!plugins.has('contact-form-7') && $('.wpcf7 form.wpcf7-form').length) {
+    plugins.set('contact-form-7', {
+      slug: 'contact-form-7',
+      name: 'Contact Form 7',
+      detectedFiles: ['Rendered form'],
+      wpOrgUrl: 'https://wordpress.org/plugins/contact-form-7/',
+      info: null
+    });
+  }
 
   // Intentar obtener información adicional de wordpress.org
   const pluginsArray = Array.from(plugins.values());
